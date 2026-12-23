@@ -1,0 +1,27 @@
+name: Build iOS tweak
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build package with Theos
+        uses: theos/action-build@v1
+
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: EZFNOverlay-package
+          path: packages/*.deb
+          if-no-files-found: error
+          retention-days: 7
