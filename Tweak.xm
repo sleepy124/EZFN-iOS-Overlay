@@ -6,6 +6,8 @@
 @property (nonatomic, strong) CAShapeLayer *fovLayer;
 @property (nonatomic, strong) CAShapeLayer *crosshairLayer;
 @property (nonatomic, strong) UILabel *statusLabel;
+@property (nonatomic, strong) UILabel *radiusLabel;
+@property (nonatomic, assign) CGFloat fovRadius;
 @property (nonatomic, assign) BOOL menuVisible;
 @property (nonatomic, assign) BOOL fovVisible;
 @property (nonatomic, assign) BOOL crosshairVisible;
@@ -22,6 +24,7 @@
     self.menuVisible = YES;
     self.fovVisible = YES;
     self.crosshairVisible = YES;
+    self.fovRadius = 110.0;
 
     _fovLayer = [CAShapeLayer layer];
     _fovLayer.fillColor = UIColor.clearColor.CGColor;
@@ -54,7 +57,7 @@
 
 - (void)buildMenu {
     CGFloat width = 210.0;
-    _menu = [[UIView alloc] initWithFrame:CGRectMake(18, 110, width, 188)];
+    _menu = [[UIView alloc] initWithFrame:CGRectMake(18, 110, width, 246)];
     _menu.backgroundColor = [UIColor colorWithRed:0.10 green:0.06 blue:0.08 alpha:0.94];
     _menu.layer.cornerRadius = 14.0;
     _menu.layer.borderWidth = 1.0;
@@ -67,10 +70,25 @@
     title.font = [UIFont systemFontOfSize:13 weight:UIFontWeightBold];
     [_menu addSubview:title];
 
-    [_menu addSubview:[self buttonWithTitle:@"Toggle FOV circle" action:@selector(toggleFOV) frame:CGRectMake(10, 40, width - 20, 32)]];
-    [_menu addSubview:[self buttonWithTitle:@"Toggle crosshair" action:@selector(toggleCrosshair) frame:CGRectMake(10, 78, width - 20, 32)]];
-    [_menu addSubview:[self buttonWithTitle:@"Training: ready" action:@selector(trainingPressed) frame:CGRectMake(10, 116, width - 20, 32)]];
-    [_menu addSubview:[self buttonWithTitle:@"Hide menu" action:@selector(hideMenu) frame:CGRectMake(10, 154, width - 20, 26)]];
+    [_menu addSubview:[self buttonWithTitle:@"Toggle FOV circle" action:@selector(toggleFOV) frame:CGRectMake(10, 40, width - 20, 30)]];
+    [_menu addSubview:[self buttonWithTitle:@"Toggle crosshair" action:@selector(toggleCrosshair) frame:CGRectMake(10, 76, width - 20, 30)]];
+
+    _radiusLabel = [[UILabel alloc] initWithFrame:CGRectMake(12, 112, width - 24, 18)];
+    _radiusLabel.text = @"FOV size: 110";
+    _radiusLabel.textColor = UIColor.whiteColor;
+    _radiusLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightMedium];
+    [_menu addSubview:_radiusLabel];
+
+    UISlider *radiusSlider = [[UISlider alloc] initWithFrame:CGRectMake(10, 132, width - 20, 24)];
+    radiusSlider.minimumValue = 40.0;
+    radiusSlider.maximumValue = 240.0;
+    radiusSlider.value = self.fovRadius;
+    radiusSlider.tintColor = [UIColor colorWithRed:1 green:0.16 blue:0.22 alpha:1];
+    [radiusSlider addTarget:self action:@selector(radiusChanged:) forControlEvents:UIControlEventValueChanged];
+    [_menu addSubview:radiusSlider];
+
+    [_menu addSubview:[self buttonWithTitle:@"Training: ready" action:@selector(trainingPressed) frame:CGRectMake(10, 164, width - 20, 30)]];
+    [_menu addSubview:[self buttonWithTitle:@"Hide menu" action:@selector(hideMenu) frame:CGRectMake(10, 200, width - 20, 30)]];
 
     UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragMenu:)];
     [_menu addGestureRecognizer:pan];
@@ -92,7 +110,7 @@
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGPoint center = CGPointMake(CGRectGetMidX(self.bounds), CGRectGetMidY(self.bounds));
-    CGFloat radius = 110.0;
+    CGFloat radius = self.fovRadius;
     self.fovLayer.path = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(center.x - radius, center.y - radius, radius * 2, radius * 2)].CGPath;
 
     UIBezierPath *cross = [UIBezierPath bezierPath];
@@ -101,6 +119,12 @@
     [cross moveToPoint:CGPointMake(center.x, center.y - 12)];
     [cross addLineToPoint:CGPointMake(center.x, center.y + 12)];
     self.crosshairLayer.path = cross.CGPath;
+}
+
+- (void)radiusChanged:(UISlider *)slider {
+    self.fovRadius = slider.value;
+    self.radiusLabel.text = [NSString stringWithFormat:@"FOV size: %d", (int)roundf(self.fovRadius)];
+    [self setNeedsLayout];
 }
 
 - (void)toggleFOV {
