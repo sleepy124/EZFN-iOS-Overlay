@@ -4,7 +4,7 @@ A visual-only iOS overlay and offline aim-training companion project for the EZF
 
 ## Current status
 
-This is an initial Theos project scaffold. It has not yet been compiled or tested on-device.
+This is an initial Theos project scaffold. It has not yet been compiled or tested on-device. The overlay is deliberately disabled until the confirmed target app bundle identifier replaces the placeholder in `Tweak.xm`.
 
 ## Planned features
 
@@ -24,7 +24,7 @@ This project does not implement opponent detection, player tracking, ESP/wallhac
 - iOS SDK supported by the installed Theos toolchain
 - A jailbroken test device for installation
 
-The target app's exact bundle identifier and the installed device/toolchain details must be confirmed before configuring an injection filter or claiming compatibility.
+The target app's exact bundle identifier and the installed device/toolchain details must be confirmed before enabling injection, configuring a package filter, or claiming compatibility. Do not install the package with the placeholder unchanged and expect the overlay to appear.
 
 ## Build
 
