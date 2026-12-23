@@ -11,14 +11,30 @@ permissions:
 jobs:
   build:
     runs-on: macos-latest
+    env:
+      THEOS: ${{ github.workspace }}/theos
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Build package with Theos
-        uses: theos/action-build@v1
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/theos/theos.git "$THEOS"
 
-      - name: Upload Debian package
+      - name: Install iOS SDK
+        run: |
+          mkdir -p "$THEOS/sdks"
+          curl -L --fail -o sdk.tar.xz https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz
+          tar -xJf sdk.tar.xz -C "$THEOS/sdks"
+          rm sdk.tar.xz
+
+      - name: Install ldid
+        run: brew install ldid
+
+      - name: Build Debian package
+        run: make clean package
+
+      - name: Upload package
         uses: actions/upload-artifact@v4
         with:
           name: EZFNOverlay-package
