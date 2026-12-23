@@ -1,4 +1,4 @@
-name: Build iOS tweak
+name: Build standalone iOS app
 
 on:
   push:
@@ -11,33 +11,41 @@ permissions:
 jobs:
   build:
     runs-on: macos-14
-    env:
-      THEOS: ${{ github.workspace }}/theos
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install build dependencies
-        run: brew install make dpkg ldid
+      - name: Install XcodeGen
+        run: brew install xcodegen
 
-      - name: Install Theos
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
         run: |
-          git clone --recursive https://github.com/theos/theos.git "$THEOS"
+          xcodebuild \
+            -project EZFNVisualTrainer.xcodeproj \
+            -scheme EZFNVisualTrainer \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
 
-      - name: Install iOS SDK
+      - name: Package unsigned IPA
         run: |
-          mkdir -p "$THEOS/sdks"
-          curl -L --fail --retry 3 -o sdk.tar.xz https://github.com/theos/sdks/releases/download/master-146e41f/iPhoneOS16.5.sdk.tar.xz
-          tar -xJf sdk.tar.xz -C "$THEOS/sdks"
-          rm sdk.tar.xz
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/EZFNVisualTrainer.app"
+          test -d "$APP_PATH"
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build
+          /usr/bin/zip -qry EZFNVisualTrainer-unsigned.ipa Payload
 
-      - name: Build Debian package
-        run: gmake clean package
-
-      - name: Upload package
+      - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: EZFNOverlay-package
-          path: packages/*.deb
+          name: EZFN-Visual-Trainer-unsigned-ipa
+          path: build/EZFNVisualTrainer-unsigned.ipa
           if-no-files-found: error
           retention-days: 7
