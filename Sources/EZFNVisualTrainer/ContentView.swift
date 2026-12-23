@@ -9,6 +9,10 @@ struct ContentView: View {
     @State private var attempts = 0
 
     private let crimson = Color(red: 0.95, green: 0.12, blue: 0.22)
+    private var accuracy: Int {
+        guard attempts > 0 else { return 0 }
+        return Int((Double(score) / Double(attempts) * 100).rounded())
+    }
 
     var body: some View {
         ZStack {
@@ -18,7 +22,6 @@ struct ContentView: View {
                 header
 
                 GeometryReader { proxy in
-                    let side = min(proxy.size.width, proxy.size.height)
                     ZStack {
                         RoundedRectangle(cornerRadius: 18)
                             .fill(Color.white.opacity(0.035))
@@ -41,11 +44,6 @@ struct ContentView: View {
                             .frame(width: 25, height: 25)
                             .overlay(Circle().stroke(.white.opacity(0.85), lineWidth: 1.5))
                             .position(x: target.x * proxy.size.width, y: target.y * proxy.size.height)
-                            .onTapGesture {
-                                score += 1
-                                attempts += 1
-                                moveTarget()
-                            }
 
                         VStack {
                             Spacer()
@@ -54,8 +52,20 @@ struct ContentView: View {
                                 .foregroundStyle(.white.opacity(0.45))
                                 .padding(.bottom, 12)
                         }
+                        .allowsHitTesting(false)
                     }
                     .frame(width: proxy.size.width, height: proxy.size.height)
+                    .contentShape(RoundedRectangle(cornerRadius: 18))
+                    .gesture(SpatialTapGesture().onEnded { value in
+                        attempts += 1
+                        let targetX = target.x * proxy.size.width
+                        let targetY = target.y * proxy.size.height
+                        let distance = hypot(value.location.x - targetX, value.location.y - targetY)
+                        if distance <= 24 {
+                            score += 1
+                        }
+                        moveTarget()
+                    })
                     .clipped()
                 }
                 .frame(minHeight: 230)
@@ -115,22 +125,34 @@ struct ContentView: View {
     }
 
     private var stats: some View {
-        HStack(spacing: 10) {
-            stat("HITS", value: score)
-            stat("ATTEMPTS", value: attempts)
-            Button("NEW TARGET") { moveTarget() }
-                .font(.system(size: 10, weight: .heavy, design: .monospaced))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 13)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(crimson, in: RoundedRectangle(cornerRadius: 12))
+        VStack(spacing: 9) {
+            HStack(spacing: 10) {
+                stat("HITS", value: "\(score)")
+                stat("ATTEMPTS", value: "\(attempts)")
+                stat("ACCURACY", value: "\(accuracy)%")
+            }
+            HStack(spacing: 10) {
+                Button("NEW TARGET") { moveTarget() }
+                    .frame(maxWidth: .infinity)
+                    .background(crimson, in: RoundedRectangle(cornerRadius: 10))
+                Button("RESET STATS") {
+                    score = 0
+                    attempts = 0
+                    moveTarget()
+                }
+                .frame(maxWidth: .infinity)
+                .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+            }
+            .font(.system(size: 10, weight: .heavy, design: .monospaced))
+            .foregroundStyle(.white)
+            .frame(height: 40)
         }
     }
 
-    private func stat(_ title: String, value: Int) -> some View {
+    private func stat(_ title: String, value: String) -> some View {
         VStack(spacing: 4) {
             Text(title).font(.system(size: 9, weight: .bold, design: .monospaced)).foregroundStyle(.white.opacity(0.45))
-            Text("\(value)").font(.system(size: 19, weight: .black, design: .rounded)).foregroundStyle(.white)
+            Text(value).font(.system(size: 18, weight: .black, design: .rounded)).foregroundStyle(.white)
         }
         .frame(maxWidth: .infinity, minHeight: 48)
         .background(Color.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 12))
