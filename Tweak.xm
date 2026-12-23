@@ -1,0 +1,174 @@
+#import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
+
+@interface EZFNOverlayView : UIView
+@property (nonatomic, strong) UIView *menu;
+@property (nonatomic, strong) CAShapeLayer *fovLayer;
+@property (nonatomic, strong) CAShapeLayer *crosshairLayer;
+@property (nonatomic, strong) UILabel *statusLabel;
+@property (nonatomic, assign) BOOL menuVisible;
+@property (nonatomic, assign) BOOL fovVisible;
+@property (nonatomic, assign) BOOL crosshairVisible;
+@end
+
+@implementation EZFNOverlayView
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    self = [super initWithFrame:frame];
+    if (!self) return nil;
+
+    self.backgroundColor = UIColor.clearColor;
+    self.userInteractionEnabled = YES;
+    self.menuVisible = YES;
+    self.fovVisible = YES;
+    self.crosshairVisible = YES;
+
+    _fovLayer = [CAShapeLayer layer];
+    _fovLayer.fillColor = UIColor.clearColor.CGColor;
+    _fovLayer.strokeColor = [UIColor colorWithRed:1.0 green:0.16 blue:0.22 alpha:0.85].CGColor;
+    _fovLayer.lineWidth = 2.0;
+    [self.layer addSublayer:_fovLayer];
+
+    _crosshairLayer = [CAShapeLayer layer];
+    _crosshairLayer.fillColor = UIColor.clearColor.CGColor;
+    _crosshairLayer.strokeColor = UIColor.whiteColor.CGColor;
+    _crosshairLayer.lineWidth = 2.0;
+    [self.layer addSublayer:_crosshairLayer];
+
+    [self buildMenu];
+    [self setNeedsLayout];
+    return self;
+}
+
+- (UIButton *)buttonWithTitle:(NSString *)title action:(SEL)action frame:(CGRect)frame {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    button.frame = frame;
+    [button setTitle:title forState:UIControlStateNormal];
+    [button setTitleColor:UIColor.whiteColor forState:UIControlStateNormal];
+    button.backgroundColor = [UIColor colorWithWhite:1 alpha:0.10];
+    button.layer.cornerRadius = 8.0;
+    button.titleLabel.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
+    [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    return button;
+}
+
+- (void)buildMenu {
+    CGFloat width = 210.0;
+    _menu = [[UIView alloc] initWithFrame:CGRectMake(18, 110, width, 188)];
+    _menu.backgroundColor = [UIColor colorWithRed:0.10 green:0.06 blue:0.08 alpha:0.94];
+    _menu.layer.cornerRadius = 14.0;
+    _menu.layer.borderWidth = 1.0;
+    _menu.layer.borderColor = [UIColor colorWithRed:1 green:0.16 blue:0.22 alpha:0.9].CGColor;
+    _menu.clipsToBounds = YES;
+
+    UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(12, 8, width - 24, 24)];
+    title.text = @"EZFN  •  VISUAL TOOLS";
+    title.textColor = [UIColor colorWithRed:1 green:0.30 blue:0.34 alpha:1];
+    title.font = [UIFont systemFontOfSize:13 weight:UIFontWeightBold];
+    [_menu addSubview:title];
+
+    [_menu addSubview:[self buttonWithTitle:@"Toggle FOV circle" action:@selector(toggleFOV) frame:CGRectMake(10, 40, width - 20, 32)]];
+    [_menu addSubview:[self buttonWithTitle:@"Toggle crosshair" action:@selector(toggleCrosshair) frame:CGRectMake(10, 78, width - 20, 32)]];
+    [_menu addSubview:[self buttonWithTitle:@"Training: ready" action:@selector(trainingPressed) frame:CGRectMake(10, 116, width - 20, 32)]];
+    [_menu addSubview:[self buttonWithTitle:@"Hide menu" action:@selector(hideMenu) frame:CGRectMake(10, 154, width - 20, 26)]];
+
+    UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragMenu:)];
+    [_menu addGestureRecognizer:pan];
+    [self addSubview:_menu];
+
+    _statusLabel = [[UILabel alloc] initWithFrame:CGRectMake(12, CGRectGetMaxY(_menu.frame) + 8, 220, 22)];
+    _statusLabel.text = @"Offline visual practice tools";
+    _statusLabel.textColor = UIColor.whiteColor;
+    _statusLabel.font = [UIFont systemFontOfSize:11 weight:UIFontWeightMedium];
+    [self addSubview:_statusLabel];
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    CGPoint center = CGPointMake(CGRectGetMidX(self.bounds), CGRectGetMidY(self.bounds));
+    CGFloat radius = 110.0;
+    self.fovLayer.path = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(center.x - radius, center.y - radius, radius * 2, radius * 2)].CGPath;
+
+    UIBezierPath *cross = [UIBezierPath bezierPath];
+    [cross moveToPoint:CGPointMake(center.x - 12, center.y)];
+    [cross addLineToPoint:CGPointMake(center.x + 12, center.y)];
+    [cross moveToPoint:CGPointMake(center.x, center.y - 12)];
+    [cross addLineToPoint:CGPointMake(center.x, center.y + 12)];
+    self.crosshairLayer.path = cross.CGPath;
+}
+
+- (void)toggleFOV {
+    self.fovVisible = !self.fovVisible;
+    self.fovLayer.hidden = !self.fovVisible;
+}
+
+- (void)toggleCrosshair {
+    self.crosshairVisible = !self.crosshairVisible;
+    self.crosshairLayer.hidden = !self.crosshairVisible;
+}
+
+- (void)trainingPressed {
+    self.statusLabel.text = @"Training UI placeholder • no game input";
+}
+
+- (void)hideMenu {
+    self.menu.hidden = YES;
+    self.statusLabel.hidden = YES;
+    self.menuVisible = NO;
+    UIButton *show = [self buttonWithTitle:@"EZFN MENU" action:@selector(showMenu) frame:CGRectMake(18, 110, 110, 34)];
+    show.tag = 61023;
+    [self addSubview:show];
+}
+
+- (void)showMenu {
+    UIView *show = [self viewWithTag:61023];
+    [show removeFromSuperview];
+    self.menu.hidden = NO;
+    self.statusLabel.hidden = NO;
+    self.menuVisible = YES;
+}
+
+- (void)dragMenu:(UIPanGestureRecognizer *)gesture {
+    CGPoint translation = [gesture translationInView:self];
+    CGPoint center = self.menu.center;
+    center.x += translation.x;
+    center.y += translation.y;
+    CGFloat halfW = CGRectGetWidth(self.menu.bounds) / 2.0;
+    CGFloat halfH = CGRectGetHeight(self.menu.bounds) / 2.0;
+    center.x = MIN(MAX(center.x, halfW), CGRectGetWidth(self.bounds) - halfW);
+    center.y = MIN(MAX(center.y, halfH), CGRectGetHeight(self.bounds) - halfH);
+    self.menu.center = center;
+    self.statusLabel.frame = CGRectMake(CGRectGetMinX(self.menu.frame) + 12, CGRectGetMaxY(self.menu.frame) + 8, 220, 22);
+    [gesture setTranslation:CGPointZero inView:self];
+}
+
+@end
+
+%hook UIApplication
+
+- (void)applicationDidBecomeActive:(UIApplication *)application {
+    %orig;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIWindow *window = nil;
+        for (UIWindow *candidate in application.windows) {
+            if (candidate.isKeyWindow) {
+                window = candidate;
+                break;
+            }
+        }
+        if (!window) window = application.windows.firstObject;
+        if (!window) return;
+
+        UIView *existing = [window viewWithTag:61024];
+        if (existing) return;
+
+        EZFNOverlayView *overlay = [[EZFNOverlayView alloc] initWithFrame:window.bounds];
+        overlay.tag = 61024;
+        overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        overlay.backgroundColor = UIColor.clearColor;
+        [window addSubview:overlay];
+        [window bringSubviewToFront:overlay];
+    });
+}
+
+%end
