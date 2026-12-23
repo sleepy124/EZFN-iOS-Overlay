@@ -10,6 +10,9 @@ static NSString * const EZFNTargetBundleIdentifier = @"REPLACE_WITH_CONFIRMED_BU
 @property (nonatomic, strong) CAShapeLayer *crosshairLayer;
 @property (nonatomic, strong) UILabel *statusLabel;
 @property (nonatomic, strong) UILabel *radiusLabel;
+@property (nonatomic, strong) CADisplayLink *displayLink;
+@property (nonatomic, assign) CFTimeInterval fpsWindowStart;
+@property (nonatomic, assign) NSInteger fpsFrameCount;
 @property (nonatomic, assign) CGFloat fovRadius;
 @property (nonatomic, assign) BOOL menuVisible;
 @property (nonatomic, assign) BOOL fovVisible;
@@ -42,6 +45,9 @@ static NSString * const EZFNTargetBundleIdentifier = @"REPLACE_WITH_CONFIRMED_BU
     [self.layer addSublayer:_crosshairLayer];
 
     [self buildMenu];
+    self.fpsWindowStart = CACurrentMediaTime();
+    self.displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(updateOverlayFPS:)];
+    [self.displayLink addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     [self setNeedsLayout];
     return self;
 }
@@ -127,6 +133,18 @@ static NSString * const EZFNTargetBundleIdentifier = @"REPLACE_WITH_CONFIRMED_BU
     self.crosshairLayer.path = cross.CGPath;
 }
 
+- (void)updateOverlayFPS:(CADisplayLink *)displayLink {
+    self.fpsFrameCount += 1;
+    CFTimeInterval now = CACurrentMediaTime();
+    CFTimeInterval elapsed = now - self.fpsWindowStart;
+    if (elapsed < 1.0) return;
+
+    NSInteger fps = (NSInteger)round((double)self.fpsFrameCount / elapsed);
+    self.statusLabel.text = [NSString stringWithFormat:@"Overlay refresh: %ld FPS", (long)fps];
+    self.fpsFrameCount = 0;
+    self.fpsWindowStart = now;
+}
+
 - (void)radiusChanged:(UISlider *)slider {
     self.fovRadius = slider.value;
     self.radiusLabel.text = [NSString stringWithFormat:@"FOV size: %d", (int)roundf(self.fovRadius)];
@@ -144,7 +162,7 @@ static NSString * const EZFNTargetBundleIdentifier = @"REPLACE_WITH_CONFIRMED_BU
 }
 
 - (void)trainingPressed {
-    self.statusLabel.text = @"Training UI placeholder • no game input";
+    self.statusLabel.text = @"Offline practice UI • no game input";
 }
 
 - (void)hideMenu {
