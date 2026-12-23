@@ -83,6 +83,12 @@
     [self addSubview:_statusLabel];
 }
 
+// Let touches pass through the transparent overlay except where controls exist.
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
+    UIView *hit = [super hitTest:point withEvent:event];
+    return (hit == self) ? nil : hit;
+}
+
 - (void)layoutSubviews {
     [super layoutSubviews];
     CGPoint center = CGPointMake(CGRectGetMidX(self.bounds), CGRectGetMidY(self.bounds));
