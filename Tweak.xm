@@ -1,6 +1,9 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 
+// Replace this only after confirming the intended app bundle identifier.
+static NSString * const EZFNTargetBundleIdentifier = @"REPLACE_WITH_CONFIRMED_BUNDLE_ID";
+
 @interface EZFNOverlayView : UIView
 @property (nonatomic, strong) UIView *menu;
 @property (nonatomic, strong) CAShapeLayer *fovLayer;
@@ -91,6 +94,7 @@
     [_menu addSubview:[self buttonWithTitle:@"Hide menu" action:@selector(hideMenu) frame:CGRectMake(10, 200, width - 20, 30)]];
 
     UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragMenu:)];
+    pan.cancelsTouchesInView = NO;
     [_menu addGestureRecognizer:pan];
     [self addSubview:_menu];
 
@@ -178,6 +182,12 @@
 
 - (void)applicationDidBecomeActive:(UIApplication *)application {
     %orig;
+    NSString *runningBundleIdentifier = NSBundle.mainBundle.bundleIdentifier;
+    if (EZFNTargetBundleIdentifier.length == 0 ||
+        [EZFNTargetBundleIdentifier isEqualToString:@"REPLACE_WITH_CONFIRMED_BUNDLE_ID"] ||
+        ![runningBundleIdentifier isEqualToString:EZFNTargetBundleIdentifier]) {
+        return;
+    }
     dispatch_async(dispatch_get_main_queue(), ^{
         UIWindow *window = nil;
         for (UIWindow *candidate in application.windows) {
