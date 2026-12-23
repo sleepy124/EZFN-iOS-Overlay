@@ -1,9 +1,0 @@
-Package: com.sleepy124.ezfn-overlay
-Name: EZFN iOS Overlay
-Version: 0.1.0
-Architecture: iphoneos-arm
-Description: Visual-only overlay and offline training UI scaffold.
-Maintainer: sleepy124
-Author: sleepy124
-Section: Tweaks
-Depends: mobilesubstrate
