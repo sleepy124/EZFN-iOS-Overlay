@@ -11,6 +11,7 @@ This is an initial Theos project scaffold. It has not yet been compiled or teste
 - Draggable crimson overlay menu
 - Configurable FOV visualization (a drawn circle only)
 - Custom crosshair visualization
+- Overlay refresh-rate indicator (measures the overlay's own refresh loop, not Fortnite performance)
 - Offline aim-training controls and practice UI
 - Clear separation between visual UI and game state
 
