@@ -71,6 +71,7 @@ static NSString * const EZFNTargetBundleIdentifier = @"REPLACE_WITH_CONFIRMED_BU
     title.text = @"EZFN  •  VISUAL TOOLS";
     title.textColor = [UIColor colorWithRed:1 green:0.30 blue:0.34 alpha:1];
     title.font = [UIFont systemFontOfSize:13 weight:UIFontWeightBold];
+    title.userInteractionEnabled = YES;
     [_menu addSubview:title];
 
     [_menu addSubview:[self buttonWithTitle:@"Toggle FOV circle" action:@selector(toggleFOV) frame:CGRectMake(10, 40, width - 20, 30)]];
@@ -93,9 +94,10 @@ static NSString * const EZFNTargetBundleIdentifier = @"REPLACE_WITH_CONFIRMED_BU
     [_menu addSubview:[self buttonWithTitle:@"Training: ready" action:@selector(trainingPressed) frame:CGRectMake(10, 164, width - 20, 30)]];
     [_menu addSubview:[self buttonWithTitle:@"Hide menu" action:@selector(hideMenu) frame:CGRectMake(10, 200, width - 20, 30)]];
 
+    // Attach dragging only to the title strip so taps on menu buttons and the slider remain reliable.
     UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dragMenu:)];
     pan.cancelsTouchesInView = NO;
-    [_menu addGestureRecognizer:pan];
+    [title addGestureRecognizer:pan];
     [self addSubview:_menu];
 
     _statusLabel = [[UILabel alloc] initWithFrame:CGRectMake(12, CGRectGetMaxY(_menu.frame) + 8, 220, 22)];
