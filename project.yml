@@ -1,0 +1,24 @@
+name: EZFNVisualTrainer
+options:
+  bundleIdPrefix: com.sleepy124
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+targets:
+  EZFNVisualTrainer:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/EZFNVisualTrainer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sleepy124.ezfnvisualtrainer
+        PRODUCT_NAME: EZFN Visual Trainer
+        INFOPLIST_KEY_CFBundleDisplayName: EZFN Trainer
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
