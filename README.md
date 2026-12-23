@@ -1,38 +1,21 @@
-# EZFN iOS Overlay
+# EZFN iOS Visual Trainer
 
-A visual-only iOS overlay and offline aim-training companion project for the EZFN 12.61 environment.
+A standalone SwiftUI practice app for iPhone. It is designed to be imported as an app through a compatible sideloading/container workflow such as LiveContainer.
 
-## Current status
+## What it does
+- Adjustable FOV **visualization** (a circle drawn in this app only)
+- Toggleable crosshair
+- Crimson control panel
+- Offline tap-to-hit practice target with a score counter
+- No network calls, game hooks, opponent detection, automated aiming, or game-memory access
 
-This is an initial Theos project scaffold. It has not yet been compiled or tested on-device. The overlay is deliberately disabled until the confirmed target app bundle identifier replaces the placeholder in `Tweak.xm`.
-
-## Planned features
-
-- Draggable crimson overlay menu
-- Configurable FOV visualization (a drawn circle only)
-- Custom crosshair visualization
-- Overlay refresh-rate indicator (measures the overlay's own refresh loop, not Fortnite performance)
-- Offline aim-training controls and practice UI
-- Clear separation between visual UI and game state
-
-## Safety and scope
-
-This project does not implement opponent detection, player tracking, ESP/wallhacks, automated aiming, game-memory modification, anti-cheat bypasses, or multiplayer targeting.
-
-## Build requirements
-
-- Theos
-- iOS SDK supported by the installed Theos toolchain
-- A jailbroken test device for installation
-
-The target app's exact bundle identifier and the installed device/toolchain details must be confirmed before enabling injection, configuring a package filter, or claiming compatibility. Do not install the package with the placeholder unchanged and expect the overlay to appear.
+## Important LiveContainer limitation
+LiveContainer runs apps in a container; it does not turn a normal app into a system-wide floating overlay. This project is a separate practice app and cannot draw over Fortnite or control Fortnite gameplay.
 
 ## Build
+GitHub Actions uses Xcode and XcodeGen to build an unsigned iOS app bundle and package it as an IPA artifact. The IPA is not signed with a developer certificate. Whether LiveContainer can import it depends on the installed LiveContainer/iOS version and its signing/import workflow.
 
-After configuring the target and installing Theos:
+Open the **Actions** tab and download the `EZFN-Visual-Trainer-unsigned-ipa` artifact from a successful run. No IPA is included in the repository itself.
 
-```sh
-make package
-```
-
-No prebuilt package is included.
+## Development
+Project generation is configured in `project.yml`; SwiftUI source is in `Sources/EZFNVisualTrainer/`.
